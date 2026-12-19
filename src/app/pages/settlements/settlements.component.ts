@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import { Component, OnInit, viewChild, ViewChild } from '@angular/core';
 import { Settlement } from '@entities/settlement.model';
 import { EmitSettlementPreviewType } from '@entities/types/emit-types';
 import { DateUtil } from '@shared/date/date.util';
@@ -10,50 +10,39 @@ import { ConfirmationService } from 'primeng/api';
 import { SettlementSavingDialogComponent } from './settlement-saving-dialog/settlement-saving-dialog.component';
 import { SettlementSavingService } from '@services/settlement-saving.service';
 import { SettlementSaving } from '@entities/settlement-saving.model';
-import { DoughnutChartModel } from '@entities/doughnut-chart.model';
-import { VerticalBarModel } from '@entities/vertical-bar.model';
-import { ProfitLineChartModel } from '@entities/profit-line-chart.model';
 import { SettlementSavingEnum } from '@entities/enums/settlement-saving.enum';
-import {TranslateService} from "@ngx-translate/core";
-import {SettlementPreviewComponent} from "@shared/components/settlement-preview/settlement-preview.component";
+import { TranslateService } from "@ngx-translate/core";
+import { SettlementPreviewComponent } from "@shared/components/settlement-preview/settlement-preview.component";
 import {
   SoldInvestmentDialogComponent
 } from "@pages/settlements/sold-investment-dialog/sold-investment-dialog.component";
-import {ButtonClickType} from "@entities/types/button-click.types";
-import {PriceType} from "@entities/types/price.types";
-import {SharedMessageService} from "@services/shared-message.service";
-import {SharedMessage} from "@entities/shared-message.model";
-import {SettlementYearChartComponent} from "@shared/components/settlement-year-chart/settlement-year-chart.component";
-import {ProfitLineChartComponent} from "@shared/components/profit-line-chart/profit-line-chart.component";
+import { ButtonClickType } from "@entities/types/button-click.types";
+import { PriceType } from "@entities/types/price.types";
+import { SharedMessageService } from "@services/shared-message.service";
+import { SharedMessage } from "@entities/shared-message.model";
+import { SettlementYearChartComponent } from "@shared/components/settlement-year-chart/settlement-year-chart.component";
+import { ProfitLineChartComponent } from "@shared/components/profit-line-chart/profit-line-chart.component";
 import {
   UnrealizedProfitDialogComponent
 } from "@pages/settlements/unrealized-profit-dialog/unrealized-profit-dialog.component";
-import {UnrealizedProfitDialogModel} from "@entities/unrealized-profit-dialog.model";
+import { UnrealizedProfitDialogModel } from "@entities/unrealized-profit-dialog.model";
 import { SettlementChartDataWrapperModel } from '@entities/settlement-chart-data-wrapper.model';
 import { CompareYearsDialogComponent } from './compare-years-dialog/compare-years-dialog.component';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
-    selector: 'app-settlements',
-    templateUrl: './settlements.component.html',
-    styleUrls: ['./settlements.component.scss'],
-    standalone: false
+  selector: 'app-settlements',
+  templateUrl: './settlements.component.html',
+  styleUrls: ['./settlements.component.scss'],
+  standalone: false
 })
 export class SettlementsComponent implements OnInit {
 
-  @ViewChild('settlementSavingComponent')
-  settlementSavingComponent!: SettlementPreviewComponent;
-
-  @ViewChild('stockComponent')
-  stockComponent!: SettlementYearChartComponent;
-
-  @ViewChild('goldComponent')
-  goldComponent!: SettlementYearChartComponent;
-
-  @ViewChild('silverComponent')
-  silverComponent!: SettlementYearChartComponent;
-
-  @ViewChild('bondsAndDepositComponent')
-  bondsAndDepositComponent!: ProfitLineChartComponent;
+  settlementSavingComponent = viewChild.required(SettlementPreviewComponent);
+  stockComponent = viewChild.required(SettlementYearChartComponent);
+  goldComponent = viewChild.required(SettlementYearChartComponent);
+  silverComponent = viewChild.required(SettlementYearChartComponent);
+  bondsAndDepositComponent = viewChild.required(ProfitLineChartComponent);
 
   settlements: Settlement[] = [];
   settlementsIn: Settlement[] = [];
@@ -64,6 +53,7 @@ export class SettlementsComponent implements OnInit {
   summarizeProfitSilverPrices: SummarizeSettlement[] = [];
   settlementChartDataWrapperModel: SettlementChartDataWrapperModel = new SettlementChartDataWrapperModel();
   date = new Date();
+  private readonly date$ = new BehaviorSubject<Date>(new Date());
 
   constructor(
     private dialogService: DialogService,
@@ -74,7 +64,7 @@ export class SettlementsComponent implements OnInit {
     private sharedMessageService: SharedMessageService
   ) { }
 
-  ngOnInit():void {
+  ngOnInit(): void {
     this.onDateChange(this.date);
     this.refreshData();
   }
@@ -92,6 +82,7 @@ export class SettlementsComponent implements OnInit {
 
   onDateChange(date: Date): void {
     this.date = date;
+    this.date$.next(date);
     const fromDate = DateUtil.getFirstDayOfMonth(date);
     const toDate = DateUtil.getLastDayOfMonth(date);
     this.loadSettlements(fromDate, toDate);
@@ -231,11 +222,11 @@ export class SettlementsComponent implements OnInit {
           message: this.translateService.instant('global.questions.deleteConfirmation'),
           header: this.translateService.instant('global.header.confirm'),
           icon: 'pi pi-info-circle',
-          acceptIcon:"pi pi-check",
-          rejectIcon:"none",
-          rejectButtonStyleClass:"p-button-text",
+          acceptIcon: "pi pi-check",
+          rejectIcon: "none",
+          rejectButtonStyleClass: "p-button-text",
           accept: () => {
-            if(emitSettlementPreviewType.priceType === 'save') {
+            if (emitSettlementPreviewType.priceType === 'save') {
               this.deleteSettlementSaving(emitSettlementPreviewType.settlement._id!);
             } else {
               this.deleteSettlement(emitSettlementPreviewType.settlement._id!);
@@ -322,7 +313,7 @@ export class SettlementsComponent implements OnInit {
   }
 
   onDialogResponse(res: any): void {
-    if(res.save) {
+    if (res.save) {
       const fromDate = DateUtil.getFirstDayOfMonth(this.date);
       const toDate = DateUtil.getLastDayOfMonth(this.date);
       this.loadSettlements(fromDate, toDate);
@@ -331,13 +322,13 @@ export class SettlementsComponent implements OnInit {
   }
 
   onSavingDialogResponse(res: any): void {
-    this.settlementSavingComponent.selectedSettlement = undefined;
-    if(res?.save) {
+    this.settlementSavingComponent().selectedSettlement = undefined;
+    if (res?.save) {
       const toDate = DateUtil.getLastDayOfMonth(this.date);
       this.loadSavingSettlements(toDate);
       this.refreshData();
     }
-    if(res?.sell) {
+    if (res?.sell) {
       const fromDate = DateUtil.getFirstDayOfMonth(this.date);
       const toDate = DateUtil.getLastDayOfMonth(this.date);
       this.loadSettlements(fromDate, toDate);
@@ -393,10 +384,10 @@ export class SettlementsComponent implements OnInit {
   private onUnrealizedProfitClick(): void {
     const noneSavingTypePrize = this.settlementsSaving.filter(s => s.savingType! === 'none').reduce((sum, s) => sum + s.price!, 0);
     const unrealizedProfitData = [
-      new UnrealizedProfitDialogModel('stock', this.stockComponent.summarizePrizesLeft, this.stockComponent.summarizePrizesRight),
-      new UnrealizedProfitDialogModel('gold', this.goldComponent.summarizePrizesLeft, this.goldComponent.summarizePrizesRight),
-      new UnrealizedProfitDialogModel('silver', this.silverComponent.summarizePrizesLeft, this.silverComponent.summarizePrizesRight),
-      new UnrealizedProfitDialogModel('bonds', this.bondsAndDepositComponent.summarizePrizesLeft, this.bondsAndDepositComponent.summarizePrizesRight),
+      new UnrealizedProfitDialogModel('stock', this.stockComponent().summarizePrizesLeft, this.stockComponent().summarizePrizesRight),
+      new UnrealizedProfitDialogModel('gold', this.goldComponent().summarizePrizesLeft, this.goldComponent().summarizePrizesRight),
+      new UnrealizedProfitDialogModel('silver', this.silverComponent().summarizePrizesLeft, this.silverComponent().summarizePrizesRight),
+      new UnrealizedProfitDialogModel('bonds', this.bondsAndDepositComponent().summarizePrizesLeft, this.bondsAndDepositComponent().summarizePrizesRight),
       new UnrealizedProfitDialogModel('none', noneSavingTypePrize, noneSavingTypePrize),
     ]
     const ref = this.dialogService.open(UnrealizedProfitDialogComponent, {
